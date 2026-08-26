@@ -5,92 +5,294 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DVD Ekran Koruyucusu</title>
     <style>
-        body, html {
+        * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body, html {
             width: 100%;
             height: 100%;
             background-color: #111;
+            color: white;
             overflow: hidden;
+        }
+
+        /* Ana Menü Ekranı */
+        #menu-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
-            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+            z-index: 10;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            color: #ff3b30;
+            text-shadow: 0 4px 10px rgba(255, 59, 48, 0.3);
+        }
+
+        /* Canlı Saat Alanı */
+        #live-clock {
+            font-size: 1.3rem;
+            color: #aaa;
+            margin-bottom: 25px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .menu-btn {
+            padding: 15px 30px;
+            margin: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            background-color: #ff3b30;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: transform 0.2s, background-color 0.2s;
+            width: 320px;
+            text-align: center;
+        }
+
+        .menu-btn:hover {
+            background-color: #e0322b;
+            transform: scale(1.05);
+        }
+
+        .menu-btn.secondary {
+            background-color: #333;
+            border: 1px solid #555;
+        }
+
+        .menu-btn.secondary:hover {
+            background-color: #444;
+        }
+
+        /* DVD Ekranı */
+        #dvd-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            background-color: #000;
         }
 
         #dvd-logo {
             position: absolute;
-            width: 150px;
-            height: 80px;
+            width: 140px;
+            height: 70px;
             background-color: #ff3b30;
             color: white;
             font-weight: bold;
-            font-size: 24px;
+            font-size: 22px;
             display: flex;
             justify-content: center;
             align-items: center;
-            border-radius: 10px;
+            border-radius: 8px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.5);
             user-select: none;
-            transition: background-color 0.3s ease;
         }
 
-        .info {
+        /* Modal (Politika Penceresi) */
+        #policy-modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #222;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 100%;
+            border: 1px solid #444;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h2 {
+            color: #ff3b30;
+            margin-bottom: 15px;
+        }
+
+        .modal-content p {
+            line-height: 1.6;
+            color: #ccc;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+
+        /* Skor ve Geri Dönüş Butonu */
+        .hud {
             position: fixed;
-            bottom: 20px;
-            color: #777;
-            font-size: 14px;
+            top: 20px;
+            left: 20px;
+            font-size: 1.2rem;
+            background: rgba(0,0,0,0.6);
+            padding: 10px 15px;
+            border-radius: 5px;
             pointer-events: none;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 8px 15px;
+            background-color: #333;
+            color: white;
+            border: 1px solid #555;
+            border-radius: 5px;
+            cursor: pointer;
+            z-index: 20;
+        }
+
+        .back-btn:hover {
+            background-color: #555;
         }
     </style>
 </head>
 <body>
 
-    <div id="dvd-logo">DVD</div>
-    <div class="info">Nostaljik DVD Ekran Koruyucusu</div>
+    <!-- ANA MENÜ -->
+    <div id="menu-screen">
+        <h1>DVD Ekran Koruyucusu</h1>
+        <div id="live-clock">Türkiye Saati: Yükleniyor...</div>
+        <button class="menu-btn" onclick="startDvd()">Başlat</button>
+        <button class="menu-btn secondary" onclick="openPolicy()">Güvenlik Politikası</button>
+    </div>
+
+    <!-- GÜVENLİK POLİTİKASI MODALI -->
+    <div id="policy-modal">
+        <div class="modal-content">
+            <h2>Güvenlik ve Gizlilik Politikası</h2>
+            <p><strong>1. Veri Güvenliği:</strong> Bu web sitesi tamamen statik HTML, CSS ve JavaScript teknolojileriyle geliştirilmiştir. Kullanıcıların tarayıcı oturumları dışında kişisel verileri toplanmaz veya sunucularda saklanmaz.</p>
+            <p><strong>2. Barındırma Altyapısı:</strong> Sitemiz, endüstri standardı güvenlik protokolleri sunan güvenli <strong>GitHub Pages</strong> altyapısı üzerinde barındırılmaktadır.</p>
+            <p><strong>3. Çerezler ve Yerel Depolama:</strong> Ziyaretçilerin cihazlarına herhangi bir takip çerezi yerleştirilmez. Tüm mini uygulamalar ve oyunlar tamamen tarayıcınızın anlık belleğinde çalışır.</p>
+            <button class="menu-btn" style="width: 100%; margin-top: 15px;" onclick="closePolicy()">Kapat</button>
+        </div>
+    </div>
+
+    <!-- DVD EKRANI -->
+    <div id="dvd-screen">
+        <button class="back-btn" onclick="returnToMenu()">Menüye Dön</button>
+        <div class="hud">Sekme Skoru: <span id="score">0</span></div>
+        <div id="dvd-logo">DVD</div>
+    </div>
 
     <script>
+        const menuScreen = document.getElementById('menu-screen');
+        const dvdScreen = document.getElementById('dvd-screen');
+        const policyModal = document.getElementById('policy-modal');
         const dvd = document.getElementById('dvd-logo');
-        let x = Math.random() * (window.innerWidth - 150);
-        let y = Math.random() * (window.innerHeight - 80);
-        let dx = 3;
-        let dy = 3;
+        const scoreDisplay = document.getElementById('score');
+        const clockDisplay = document.getElementById('live-clock');
+
+        let x = 100, y = 100;
+        let dx = 3, dy = 3;
+        let score = 0;
+        let animationId = null;
 
         const colors = ['#ff3b30', '#4cd964', '#5ac8fa', '#ffcc00', '#ff2d55', '#af52de', '#5856d6'];
+
+        // Canlı Türkiye Saati Fonksiyonu
+        function updateClock() {
+            const options = { 
+                timeZone: 'Europe/Istanbul', 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit',
+                hour12: false 
+            };
+            const turkeyTime = new Intl.DateTimeFormat([], options).format(new Date());
+            clockDisplay.textContent = `Türkiye Saati: ${turkeyTime}`;
+        }
+
+        setInterval(updateClock, 1000);
+        updateClock();
 
         function changeColor() {
             const randomColor = colors[Math.floor(Math.random() * colors.length)];
             dvd.style.backgroundColor = randomColor;
         }
 
-        function animate() {
+        function startDvd() {
+            menuScreen.style.display = 'none';
+            dvdScreen.style.display = 'block';
+            x = Math.random() * (window.innerWidth - 140);
+            y = Math.random() * (window.innerHeight - 70);
+            score = 0;
+            scoreDisplay.textContent = score;
+            animateDvd();
+        }
+
+        function returnToMenu() {
+            cancelAnimationFrame(animationId);
+            dvdScreen.style.display = 'none';
+            menuScreen.style.display = 'flex';
+        }
+
+        function openPolicy() {
+            policyModal.style.display = 'flex';
+        }
+
+        function closePolicy() {
+            policyModal.style.display = 'none';
+        }
+
+        function animateDvd() {
             x += dx;
             y += dy;
 
             const maxX = window.innerWidth - dvd.clientWidth;
             const maxY = window.innerHeight - dvd.clientHeight;
+            let hit = false;
 
             if (x <= 0 || x >= maxX) {
                 dx = -dx;
-                changeColor();
+                hit = true;
             }
             if (y <= 0 || y >= maxY) {
                 dy = -dy;
+                hit = true;
+            }
+
+            if (hit) {
                 changeColor();
+                score++;
+                scoreDisplay.textContent = score;
             }
 
             dvd.style.left = x + 'px';
             dvd.style.top = y + 'px';
 
-            requestAnimationFrame(animate);
+            animationId = requestAnimationFrame(animateDvd);
         }
-
-        animate();
-
-        window.addEventListener('resize', () => {
-            if (x > window.innerWidth - 150) x = window.innerWidth - 150;
-            if (y > window.innerHeight - 80) y = window.innerHeight - 80;
-        });
     </script>
 
 </body>
