@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DVD Ekran Koruyucusu</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #111;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+        }
+
+        #dvd-logo {
+            position: absolute;
+            width: 150px;
+            height: 80px;
+            background-color: #ff3b30;
+            color: white;
+            font-weight: bold;
+            font-size: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            user-select: none;
+            transition: background-color 0.3s ease;
+        }
+
+        .info {
+            position: fixed;
+            bottom: 20px;
+            color: #777;
+            font-size: 14px;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="dvd-logo">DVD</div>
+    <div class="info">Nostaljik DVD Ekran Koruyucusu</div>
+
+    <script>
+        const dvd = document.getElementById('dvd-logo');
+        let x = Math.random() * (window.innerWidth - 150);
+        let y = Math.random() * (window.innerHeight - 80);
+        let dx = 3;
+        let dy = 3;
+
+        const colors = ['#ff3b30', '#4cd964', '#5ac8fa', '#ffcc00', '#ff2d55', '#af52de', '#5856d6'];
+
+        function changeColor() {
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            dvd.style.backgroundColor = randomColor;
+        }
+
+        function animate() {
+            x += dx;
+            y += dy;
+
+            const maxX = window.innerWidth - dvd.clientWidth;
+            const maxY = window.innerHeight - dvd.clientHeight;
+
+            if (x <= 0 || x >= maxX) {
+                dx = -dx;
+                changeColor();
+            }
+            if (y <= 0 || y >= maxY) {
+                dy = -dy;
+                changeColor();
+            }
+
+            dvd.style.left = x + 'px';
+            dvd.style.top = y + 'px';
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        window.addEventListener('resize', () => {
+            if (x > window.innerWidth - 150) x = window.innerWidth - 150;
+            if (y > window.innerHeight - 80) y = window.innerHeight - 80;
+        });
+    </script>
+
+</body>
+</html>
